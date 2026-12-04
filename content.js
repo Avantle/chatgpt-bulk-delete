@@ -48,8 +48,6 @@
     confirmButtonPatterns: [
       "delete chat", "usuń czat", "usun czat", "delete", "usuń", "usun",
     ],
-    // Substring identifying the "also delete files" checkbox, if present.
-    filesCheckboxPatterns: ["delete also files", "delete files", "usuń również pliki", "usun rowniez pliki"],
   };
 
   const state = {
@@ -302,22 +300,21 @@
       return { status: "confirm-missing" };
     }
 
-    // Toggle the "also delete files" checkbox to the configured state, if present.
-    if (state.settings.filesCheckboxPatterns.length) {
-      const box = dialog.form.querySelector('button[role="checkbox"], [role="checkbox"], input[type="checkbox"]');
-      if (box) {
-        const isChecked = box.matches('input[type="checkbox"]')
-          ? box.checked
-          : box.matches('[aria-checked="true"], [data-state="checked"]');
-        if (isChecked !== !!state.settings.deleteFiles) {
-          fullClick(box);
-          await waitFor(
-            () =>
-              (box.matches('input[type="checkbox"]') ? box.checked : box.matches('[aria-checked="true"], [data-state="checked"]')) ===
-              !!state.settings.deleteFiles,
-            { timeout: 1500 },
-          );
-        }
+    // Sync the "also delete files" checkbox to the configured state. The checkbox is
+    // located structurally (role=checkbox), so no text matching is needed here.
+    const box = dialog.form.querySelector('button[role="checkbox"], [role="checkbox"], input[type="checkbox"]');
+    if (box) {
+      const isChecked = box.matches('input[type="checkbox"]')
+        ? box.checked
+        : box.matches('[aria-checked="true"], [data-state="checked"]');
+      if (isChecked !== !!state.settings.deleteFiles) {
+        fullClick(box);
+        await waitFor(
+          () =>
+            (box.matches('input[type="checkbox"]') ? box.checked : box.matches('[aria-checked="true"], [data-state="checked"]')) ===
+            !!state.settings.deleteFiles,
+          { timeout: 1500 },
+        );
       }
     }
 
