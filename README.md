@@ -64,3 +64,9 @@ Avantle — <https://github.com/Avantle>
 ## License
 
 MIT — see [LICENSE](LICENSE).
+## Privacy
+
+The extension performs no network requests of its own. It reads and modifies the
+ChatGPT page only while you use it and stores its two settings locally via
+`browser.storage.local`. No conversation content, identifiers or analytics ever
+leave your browser.

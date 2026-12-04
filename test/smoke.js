@@ -14,27 +14,29 @@ class FakeEl {
   }
   set textContent(v) { this._text = v; }
   get textContent() { return this._text; }
-  set innerHTML(v) {
-    this._html = v;
-    // Simulate the query targets the panel wiring expects after innerHTML assignment.
-    this._fake = {
-      delay: { value: "", addEventListener() {} },
-      files: { checked: false, addEventListener() {} },
-      list: { innerHTML: "", children: [], querySelectorAll: () => [], querySelector: () => null },
-      status: { textContent: "", scrollTop: 0, scrollHeight: 0 },
-    };
-  }
+  set innerHTML(v) { this._html = v; }
   get innerHTML() { return this._html; }
   append(...els) { this.children.push(...els); }
   appendChild(el) { this.children.push(el); }
+  prepend(el) { this.children.unshift(el); }
   addEventListener() {}
   setAttribute() {}
+  // The panel is built with DOM APIs, so the shim needs real class-based lookup
+  // across appended children.
   querySelector(sel) {
-    if (!this._fake) return null;
-    if (sel.includes("-delay")) return this._fake.delay;
-    if (sel.includes("-files")) return this._fake.files;
-    if (sel.includes("-list")) return this._fake.list;
-    if (sel.includes("-status")) return this._fake.status;
+    if (sel.startsWith(".")) {
+      const cls = sel.slice(1);
+      const walk = (el) => {
+        for (const c of el.children) {
+          if (typeof c !== "object" || c === null) continue;
+          if (c.className === cls) return c;
+          const found = walk(c);
+          if (found) return found;
+        }
+        return null;
+      };
+      return walk(this);
+    }
     return null;
   }
 }

@@ -466,6 +466,14 @@
 
   const els = {};
 
+  // Small DOM builder; keeps the panel free of innerHTML (no markup parsing at all).
+  function append(parent, tag, className) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    parent.appendChild(e);
+    return e;
+  }
+
   function buildPanel() {
     const style = document.createElement("style");
     style.textContent = styles;
@@ -480,28 +488,55 @@
     const panel = document.createElement("div");
     panel.className = `${NS}-panel`;
     panel.setAttribute("translate", "no");
-    panel.innerHTML = `
-      <div class="${NS}-head"><span>ChatGPT Bulk Delete <small class="${NS}-ver">v${VERSION}</small></span><button data-act="close" title="Close">✕</button></div>
-      <div class="${NS}-settings">
-        <label>Delay <input class="${NS}-delay" type="number" min="300" step="100"> ms</label>
-        <label><input class="${NS}-files" type="checkbox"> also delete files</label>
-      </div>
-      <div class="${NS}-actions">
-        <button data-act="load">Load all</button>
-        <button data-act="scan">Refresh list</button>
-        <button data-act="all">Select all</button>
-        <button data-act="none">Deselect</button>
-        <button data-act="old7">+7d</button>
-        <button data-act="old30">+30d</button>
-      </div>
-      <div class="${NS}-list"></div>
-      <div class="${NS}-actions">
-        <button data-act="start" class="${NS}-danger">Delete selected</button>
-        <button data-act="stop">Stop</button>
-        <span class="${NS}-hint">flow: … → Delete → confirm</span>
-      </div>
-      <div class="${NS}-status"></div>
-    `;
+    // Panel is assembled with DOM APIs only; every dynamic string is inserted via textContent.
+    const head = append(panel, "div", `${NS}-head`);
+    const headTitle = append(head, "span");
+    headTitle.textContent = "ChatGPT Bulk Delete ";
+    const verEl = append(headTitle, "small", `${NS}-ver`);
+    verEl.textContent = `v${VERSION}`;
+    const closeBtn = append(head, "button");
+    closeBtn.dataset.act = "close";
+    closeBtn.title = "Close";
+    closeBtn.textContent = "✕";
+
+    const settings = append(panel, "div", `${NS}-settings`);
+    const delayLabel = append(settings, "label");
+    delayLabel.append("Delay ");
+    const delayInput = document.createElement("input");
+    delayInput.className = `${NS}-delay`;
+    delayInput.type = "number";
+    delayInput.min = "300";
+    delayInput.step = "100";
+    delayLabel.append(delayInput, " ms");
+    const filesLabel = append(settings, "label");
+    const filesInput = document.createElement("input");
+    filesInput.className = `${NS}-files`;
+    filesInput.type = "checkbox";
+    filesLabel.append(filesInput, " also delete files");
+
+    const actions1 = append(panel, "div", `${NS}-actions`);
+    for (const [act, label] of [
+      ["load", "Load all"], ["scan", "Refresh list"], ["all", "Select all"],
+      ["none", "Deselect"], ["old7", "+7d"], ["old30", "+30d"],
+    ]) {
+      const b = append(actions1, "button");
+      b.dataset.act = act;
+      b.textContent = label;
+    }
+
+    append(panel, "div", `${NS}-list`);
+
+    const actions2 = append(panel, "div", `${NS}-actions`);
+    const startBtn = append(actions2, "button", `${NS}-danger`);
+    startBtn.dataset.act = "start";
+    startBtn.textContent = "Delete selected";
+    const stopBtn = append(actions2, "button");
+    stopBtn.dataset.act = "stop";
+    stopBtn.textContent = "Stop";
+    const hint = append(actions2, "span", `${NS}-hint`);
+    hint.textContent = "flow: … → Delete → confirm";
+
+    append(panel, "div", `${NS}-status`);
 
     document.documentElement.append(fab, panel);
 
@@ -549,10 +584,13 @@
       const item = document.createElement("div");
       item.className = `${NS}-row`;
       item.dataset.id = id;
-      item.innerHTML = `<input type="checkbox"><span class="${NS}-title"></span><span class="${NS}-age"></span>`;
-      item.querySelector(`.${NS}-title`).textContent = titleEl ? titleEl.getAttribute("aria-label") : id.slice(0, 8);
-      item.querySelector(`.${NS}-age`).textContent = ageLabel(id);
-      const input = item.querySelector('input[type="checkbox"]');
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      const titleSpan = append(item, "span", `${NS}-title`);
+      const ageSpan = append(item, "span", `${NS}-age`);
+      item.prepend(input);
+      titleSpan.textContent = titleEl ? titleEl.getAttribute("aria-label") : id.slice(0, 8);
+      ageSpan.textContent = ageLabel(id);
       input.checked = state.selected.has(id);
       input.addEventListener("change", () => {
         if (input.checked) state.selected.add(id);
@@ -565,7 +603,7 @@
       });
       els.list.appendChild(item);
     }
-    logLine(`Znalezionych konwersacji: ${els.list.children.length}`);
+    logLine(`Conversations found: ${els.list.children.length}`);
   }
 
   function markResult(id, status, reason) {
