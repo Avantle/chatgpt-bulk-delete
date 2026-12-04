@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "ChatGPT Bulk Delete",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": "Avantle",
   "homepage_url": "https://github.com/Avantle/chatgpt-bulk-delete",
   "description": "Select conversations in the ChatGPT sidebar and delete them in bulk with a configurable delay.",
@@ -11,12 +11,24 @@
       "strict_min_version": "125.0"
     }
   },
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://chatgpt.com/*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png",
+    "256": "icons/icon-256.png"
+  }
 }
