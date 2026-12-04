@@ -69,4 +69,4 @@ MIT — see [LICENSE](LICENSE).
 The extension performs no network requests of its own. It reads and modifies the
 ChatGPT page only while you use it and stores its two settings locally via
 `browser.storage.local`. No conversation content, identifiers or analytics ever
-leave your browser.
+leave your browser. See [PRIVACY.md](PRIVACY.md) for the full policy.

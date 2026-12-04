@@ -7,7 +7,7 @@
   "description": "Select conversations in the ChatGPT sidebar and delete them in bulk with a configurable delay.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "chatgpt-bulk-delete@local.dev",
+      "id": "chatgpt-bulk-delete@avantle.dev",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
