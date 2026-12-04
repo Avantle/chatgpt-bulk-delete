@@ -343,10 +343,17 @@
     let stableRounds = 0;
     let rounds = 0;
     let prevCount = findRows().length;
+    let lastPanelCount = prevCount;
     while (stableRounds < 3 && rounds < 400 && state.running) {
       scroller.scrollTop = scroller.scrollHeight;
       await sleep(500);
       const count = findRows().length;
+      // Progressively refresh the panel list while scrolling so the user sees rows appear.
+      if (count !== lastPanelCount) {
+        lastPanelCount = count;
+        refreshList();
+        log(`Loading… ${count} rows`);
+      }
       if (count === prevCount) stableRounds += 1;
       else {
         stableRounds = 0;
@@ -681,12 +688,24 @@
 
     // ChatGPT's SPA re-renders the sidebar; re-inject missing checkboxes, rAF-throttled.
     let injectScheduled = false;
+    let lastRowCount = findRows().length;
+    let autoRefreshTimer = null;
     new MutationObserver(() => {
       if (injectScheduled) return;
       injectScheduled = true;
       requestAnimationFrame(() => {
         injectScheduled = false;
         injectAllRowCheckboxes();
+        // Controlled auto-refresh of the panel list when sidebar rows appear/disappear
+        // (skip during a running deletion queue; results are rendered by markResult).
+        const count = findRows().length;
+        if (count !== lastRowCount) {
+          lastRowCount = count;
+          if (!state.running) {
+            clearTimeout(autoRefreshTimer);
+            autoRefreshTimer = setTimeout(refreshList, 800);
+          }
+        }
       });
     }).observe(document.body, { childList: true, subtree: true });
   })();

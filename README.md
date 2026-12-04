@@ -17,9 +17,10 @@ hammer the app.
 - Checkbox injected into every sidebar row — click rows directly in the sidebar to select.
 - Panel (bottom-right 🧹 button) mirrors the same selection; selection is shared between both.
 - Clear checked state: custom-drawn checkbox (red + tick) and highlighted selected rows.
-- Bulk actions: Load all (scrolls the sidebar to load the full history), Refresh list,
-  Select all / Deselect, Select older than 7 / 30 days (age is derived from the
-  conversation ID — the first 8 hex chars are Unix creation seconds).
+- Bulk actions: Load all (scrolls the sidebar to load the full history, refreshing the panel
+  list progressively), Refresh list, Select all / Deselect, Select older than 7 / 30 days
+  (age is derived from the conversation ID — the first 8 hex chars are Unix creation seconds).
+- The panel list auto-refreshes (debounced) when sidebar rows appear or disappear.
 - Configurable delay between deletions (default 2000 ms, ±15 % jitter, minimum 300 ms).
 - Optional "also delete files" checkbox in the confirm dialog is set to the configured state.
 - Per-conversation result log: deleted / skipped / needs manual check.
