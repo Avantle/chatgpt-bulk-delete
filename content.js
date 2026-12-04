@@ -150,11 +150,11 @@
     return patterns.some((p) => text.includes(normalize(p)));
   }
 
-  // The delete-confirmation dialog renders as a <form> whose heading carries the stable
-  // class "heading-dialog" and whose submit button is <button type="submit">Usuń czat</button>.
-  // In loose mode (used immediately after clicking the row's Delete menu item) we accept
-  // any form with a matching submit button plus a chat-word/heading-dialog marker, so we
-  // do not depend on the exact localized wording.
+  // The delete-confirmation dialog renders as a <form> with an explicit submit button and an
+  // sr-only description embedding the exact conversation title. When a title is supplied,
+  // title + form-submit alone identify the dialog without any language-specific strings.
+  // Without a title we fall back to localized text patterns ("loose" mode additionally
+  // accepts structural markers like .heading-dialog).
   function findConfirmDialog({ loose = false, expectedTitle = "" } = {}) {
     const scopes = [
       ...document.querySelectorAll("form"),
@@ -162,18 +162,21 @@
     ].filter((el) => el.isConnected);
     for (const scope of scopes) {
       const buttons = [...scope.querySelectorAll("button")];
+      const typeSubmit = buttons.find((b) => b.matches('button[type="submit"], button[data-type="submit"]'));
       const submit =
-        buttons.find((b) => b.matches('button[type="submit"], button[data-type="submit"]')) ||
+        typeSubmit ||
         buttons.find((b) =>
           isTextMatch(normalize(b.getAttribute("aria-label") || b.textContent), state.settings.confirmButtonPatterns),
         );
       if (!submit) continue;
-      const submitText = normalize(submit.getAttribute("aria-label") || submit.textContent);
-      if (!isTextMatch(submitText, state.settings.confirmButtonPatterns)) continue;
       const context = normalize(scope.textContent);
       // Safety: when a title is supplied, the dialog must mention this exact chat
       // (the sr-only description always embeds the full conversation title).
       if (expectedTitle && !context.includes(expectedTitle)) continue;
+      // Locale-independent: explicit submit + exact title match, no text patterns needed.
+      if (expectedTitle && typeSubmit) return { form: scope, submit };
+      const submitText = normalize(submit.getAttribute("aria-label") || submit.textContent);
+      if (!isTextMatch(submitText, state.settings.confirmButtonPatterns)) continue;
       if (isTextMatch(context, state.settings.confirmTextPatterns)) return { form: scope, submit };
       if (loose && (scope.querySelector(".heading-dialog") || context.includes("czat") || context.includes("chat"))) {
         return { form: scope, submit };
