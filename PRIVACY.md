@@ -1,6 +1,6 @@
-# Privacy Policy — ChatGPT Bulk Delete
+# Privacy Policy — ChatGPT Sidebar Bulk Delete
 
-**ChatGPT Bulk Delete does not collect, store, share or sell any personal data.**
+**ChatGPT Sidebar Bulk Delete does not collect, store, share or sell any personal data.**
 
 ## What the extension does
 

@@ -1,4 +1,4 @@
-# ChatGPT Bulk Delete
+# ChatGPT Sidebar Bulk Delete
 
 Firefox extension (Manifest V2) that adds checkboxes to every conversation row in the
 [ChatGPT](https://chatgpt.com) sidebar and deletes the selected conversations in bulk —
