@@ -134,6 +134,12 @@
   }
 
   function findDeleteMenuItem(popover) {
+    // Primary: ChatGPT marks destructive menu entries with semantic Tailwind hooks
+    // (text-(--color-text-menu-danger) / hover:bg-(--color-background-menu-danger-hover)).
+    // These class fragments are locale-independent and survive re-renders.
+    const danger = popover.querySelector('button[role="menuitem"][class*="menu-danger"]');
+    if (danger) return danger;
+    // Fallback: localized label patterns.
     const items = popover.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]');
     for (const item of items) {
       const label = normalize(item.getAttribute("aria-label") || item.textContent);
@@ -151,7 +157,7 @@
   // In loose mode (used immediately after clicking the row's Delete menu item) we accept
   // any form with a matching submit button plus a chat-word/heading-dialog marker, so we
   // do not depend on the exact localized wording.
-  function findConfirmDialog({ loose = false } = {}) {
+  function findConfirmDialog({ loose = false, expectedTitle = "" } = {}) {
     const scopes = [
       ...document.querySelectorAll("form"),
       ...document.querySelectorAll('[role="dialog"], [role="alertdialog"]'),
@@ -167,6 +173,9 @@
       const submitText = normalize(submit.getAttribute("aria-label") || submit.textContent);
       if (!isTextMatch(submitText, state.settings.confirmButtonPatterns)) continue;
       const context = normalize(scope.textContent);
+      // Safety: when a title is supplied, the dialog must mention this exact chat
+      // (the sr-only description always embeds the full conversation title).
+      if (expectedTitle && !context.includes(expectedTitle)) continue;
       if (isTextMatch(context, state.settings.confirmTextPatterns)) return { form: scope, submit };
       if (loose && (scope.querySelector(".heading-dialog") || context.includes("czat") || context.includes("chat"))) {
         return { form: scope, submit };
@@ -249,6 +258,11 @@
     const trigger = findMenuTrigger(row);
     if (!trigger) return { status: "skipped", reason: "no … button in row" };
 
+    // First attempt additionally requires the dialog to name this exact conversation;
+    // the retry falls back to structural matching only.
+    const titleEl = row.querySelector("a[aria-label]");
+    const expectedTitle = attempt === 1 && titleEl ? normalize(titleEl.getAttribute("aria-label")) : "";
+
     const popover = menuPopoverFor(trigger);
     fullClick(trigger);
 
@@ -273,7 +287,7 @@
 
     // Loose mode is safe here: the dialog we just triggered is by definition this chat's
     // delete confirmation, so we only need to locate it, not re-validate its wording.
-    const dialog = await waitFor(() => findConfirmDialog({ loose: true }), {
+    const dialog = await waitFor(() => findConfirmDialog({ loose: true, expectedTitle }), {
       timeout: attempt === 1 ? 9000 : 6000,
       interval: 150,
     });

@@ -47,8 +47,10 @@ XPI via [AMO](https://addons.mozilla.org/) or use Firefox Developer Edition with
 ## Development
 
 - `content.js` is the whole extension: DOM automation only, no network calls.
-- Localization-safe matching: menu entries, dialog text and buttons are matched against
-  pattern lists (`DEFAULT_SETTINGS`), not exact single-language strings.
+- Localization-safe matching: the Delete menu entry is found via a stable semantic style
+  hook (`[class*="menu-danger"]`), the confirm dialog via `button[type="submit"]` +
+  `.heading-dialog`, with localized text patterns only as fallback. The first delete
+  attempt also verifies the dialog names the exact conversation title.
 - Headless smoke test (Node, minimal DOM shim):
 
   ```bash
